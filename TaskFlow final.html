@@ -1,0 +1,1225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow - Productivity Manager</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    animation: fadeDown .6s ease;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 10px #0000000d;
+    animation: fadeUp .6s ease;
+}
+
+.stat h2 {
+    color: #2563eb;
+    margin-top: 8px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px #0000000d;
+    animation: fadeUp .6s ease;
+}
+
+h2 {
+    margin-bottom: 18px;
+}
+
+form {
+    display: grid;
+    gap: 12px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+button {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+    transition: .25s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+}
+
+.submit-btn {
+    background: #2563eb;
+    font-weight: bold;
+}
+
+.cancel-btn {
+    background: #64748b;
+    display: none;
+}
+
+.search-box {
+    margin-bottom: 18px;
+}
+
+.task-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    animation: taskEnter .4s ease;
+    transition: .25s;
+}
+
+.task-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px #00000012;
+}
+
+.task-card.completed {
+    opacity: .7;
+    border-left: 5px solid #16a34a;
+}
+
+.task-card.completed .task-name {
+    text-decoration: line-through;
+}
+
+.task-name {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.task-details {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.task-notes {
+    margin-top: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.task-image {
+    max-width: 180px;
+    max-height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+}
+
+.file-item a {
+    color: #2563eb;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.file-item button {
+    background: #dc2626;
+    padding: 7px 10px;
+    flex-shrink: 0;
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.complete-btn {
+    background: #16a34a;
+}
+
+.edit-btn {
+    background: #f59e0b;
+}
+
+.delete-btn {
+    background: #dc2626;
+}
+
+#imagePreview {
+    max-width: 150px;
+    max-height: 120px;
+    display: none;
+    border-radius: 8px;
+}
+
+#filePreview {
+    margin-top: 5px;
+}
+
+.empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 25px;
+}
+
+#lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000000dd;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 10;
+}
+
+#lightbox img {
+    max-width: 90%;
+    max-height: 85vh;
+    border-radius: 10px;
+}
+
+#lightbox button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #dc2626;
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes taskEnter {
+    from { opacity: 0; transform: scale(.97); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media(max-width: 650px) {
+    body {
+        padding: 12px;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+
+/* Dark Mode Button */
+.dark-mode-btn {
+    background: #1e293b;
+    color: white;
+    float: right;
+    margin-top: -10px;
+}
+
+/* Dark Mode Appearance */
+body.dark-mode {
+    background: #0f172a;
+    color: #f1f5f9;
+}
+
+body.dark-mode .panel,
+body.dark-mode .stat {
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+body.dark-mode .task-card {
+    background: #334155;
+    border-color: #475569;
+    color: #f1f5f9;
+}
+
+body.dark-mode .task-details {
+    color: #cbd5e1;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background: #334155;
+    color: white;
+    border-color: #64748b;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+    color: #cbd5e1;
+}
+
+body.dark-mode .file-item {
+    background: #475569;
+}
+
+body.dark-mode .file-item a {
+    color: #93c5fd;
+}
+
+body.dark-mode .empty {
+    color: #cbd5e1;
+}
+
+
+/* Sidebar layout */
+.app-layout { max-width: 1500px; margin: 0 auto; }
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 245px;
+  padding: 25px 16px; background: #fff; border-right: 1px solid #e2e8f0;
+  display: flex; flex-direction: column; z-index: 20;
+}
+.sidebar-brand { display:flex; align-items:center; gap:11px; padding:4px 8px 28px; }
+.sidebar-brand .dark-mode-btn { float:none; margin:0 0 0 auto; flex-shrink:0; padding:9px 11px; font-size:12px; }
+.brand-icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; color:white; font-weight:bold; background:linear-gradient(135deg,#2563eb,#7c3aed); }
+.sidebar-brand strong,.sidebar-user-info strong { display:block; font-size:14px; }
+.sidebar-brand small,.sidebar-user-info small { display:block; color:#94a3b8; font-size:11px; margin-top:4px; }
+.sidebar-label { color:#94a3b8; font-size:10px; font-weight:bold; letter-spacing:1.2px; padding:14px 10px 8px; }
+.side-nav { display:grid; gap:5px; }
+.nav-item { width:100%; display:flex; align-items:center; gap:12px; text-align:left; color:#64748b; background:transparent; padding:12px; border-radius:9px; font-size:14px; }
+.nav-item span { width:20px; text-align:center; font-size:18px; }
+.nav-item:hover,.nav-item.active { color:#2563eb; background:#eff6ff; transform:none; opacity:1; }
+.sidebar-bottom { margin-top:auto; }
+.sidebar-user { display:flex; align-items:center; gap:10px; border-top:1px solid #e2e8f0; padding:16px 5px 0; }
+.avatar { width:36px; height:36px; display:grid; place-items:center; border-radius:50%; color:white; background:#7c3aed; font-weight:bold; }
+.main-area { margin-left:245px; min-width:0; }
+.main-area .container { max-width:1100px; padding:25px; }
+.view-panel[hidden] { display:none !important; }
+.view-panel { animation:fadeUp .3s ease; }
+.profile-intro,.profile-note { color:#64748b; margin-bottom:16px; font-size:14px; }
+.profile-note { margin:15px 0 0; font-size:12px; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 0; border-bottom:1px solid #e2e8f0; }
+.setting-row p { color:#64748b; font-size:13px; margin-top:5px; }
+.setting-row .dark-mode-btn { float:none; margin:0; flex-shrink:0; }
+body.dark-mode .sidebar { background:#1e293b; border-color:#334155; }
+body.dark-mode .nav-item { color:#cbd5e1; }
+body.dark-mode .nav-item:hover,body.dark-mode .nav-item.active { color:#bfdbfe; background:#334155; }
+body.dark-mode .sidebar-brand small,body.dark-mode .sidebar-user-info small,
+body.dark-mode .profile-intro,body.dark-mode .profile-note { color:#cbd5e1; }
+body.dark-mode .sidebar-user { border-color:#475569; }
+@media(max-width:760px) {
+  .sidebar { position:relative; width:100%; bottom:auto; padding:12px; border-right:0; border-bottom:1px solid #e2e8f0; }
+  .sidebar-brand { padding:4px 5px 12px; }
+  .sidebar-label,.sidebar-bottom { display:none; }
+  .side-nav { display:flex; overflow-x:auto; gap:6px; }
+  .nav-item { width:auto; white-space:nowrap; padding:10px; font-size:12px; }
+  .nav-item span { width:auto; }
+  .main-area { margin-left:0; }
+  .main-area .container { padding:12px; }
+  header { padding:22px; }
+}
+
+
+
+/* Data analytics dashboard */
+.analytics-heading { margin: 8px 0 14px; }
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.analytics-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 10px #0000000d;
+  min-width: 0;
+}
+.analytics-card h3 { font-size: 15px; margin-bottom: 15px; }
+.analytics-subtitle { color: #64748b; font-size: 12px; margin-top: -9px; margin-bottom: 14px; }
+.progress-track { height: 12px; background: #e2e8f0; border-radius: 20px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg,#2563eb,#7c3aed); border-radius: 20px; transition: width .35s ease; }
+.progress-summary { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.progress-summary strong { font-size: 27px; color:#2563eb; }
+.analytics-insights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.insight-item { background:#f8fafc; border:1px solid #e2e8f0; padding:14px; border-radius:10px; }
+.insight-item span { display:block; color:#64748b; font-size:12px; margin-bottom:6px; }
+.insight-item strong { font-size:20px; }
+body.dark-mode .analytics-card { background:#1e293b; color:#f1f5f9; }
+body.dark-mode .progress-track { background:#475569; }
+body.dark-mode .insight-item { background:#334155; border-color:#475569; }
+body.dark-mode .insight-item span { color:#cbd5e1; }
+@media(max-width:850px) {
+  .analytics-grid { grid-template-columns:1fr; }
+}
+@media(max-width:650px) {
+  .analytics-insights { grid-template-columns:1fr; }
+}
+
+
+.profile-backup { margin-top:24px; padding-top:20px; border-top:1px solid #e2e8f0; }
+.profile-backup h3 { margin-bottom:8px; }
+body.dark-mode .profile-backup { border-color:#475569; }
+
+</style>
+</head>
+
+<body>
+<div class="app-layout">
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">TF</div><div><strong>TaskFlow</strong><small>Productivity workspace</small></div><button type="button" id="themeToggleBtn" class="dark-mode-btn" aria-label="Switch color theme">🌙 Dark</button></div>
+  <div class="sidebar-label">WORKSPACE</div>
+  <nav class="side-nav" aria-label="Main navigation">
+    <button type="button" class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+    <button type="button" class="nav-item" data-view="new-task"><span>＋</span> New Task</button>
+    <button type="button" class="nav-item" data-view="tasks"><span>☷</span> View Tasks</button>
+  </nav>
+  <div class="sidebar-label">PERSONAL</div>
+  <nav class="side-nav" aria-label="Personal navigation">
+    <button type="button" class="nav-item" data-view="profile"><span>♙</span> Profile</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user"><div class="avatar" id="sidebarAvatar">U</div><div class="sidebar-user-info"><strong id="sidebarName">Your Profile</strong><small>Personal workspace</small></div></div>
+  </div>
+</aside>
+<main class="main-area">
+<div class="container">
+
+<header>
+    <h1>TaskFlow</h1>
+    <p>Computer Task and Productivity Management System</p>
+    <p>Organize your tasks, manage your time, and stay productive.</p>
+</header>
+
+<section class="dashboard view-panel" id="dashboardView">
+    <div class="stat">
+        <p>Total Tasks</p>
+        <h2 id="totalTasks">0</h2>
+    </div>
+
+    <div class="stat">
+        <p>Pending Tasks</p>
+        <h2 id="pendingTasks">0</h2>
+    </div>
+
+    <div class="stat">
+        <p>Completed Tasks</p>
+        <h2 id="completedTasks">0</h2>
+    </div>
+</section>
+
+<section class="panel view-panel" id="analyticsOverview" aria-label="Task analytics overview">
+    <h2 class="analytics-heading">Data Analytics</h2>
+    <p class="analytics-subtitle">A live overview of your task activity, based on the tasks saved in this browser.</p>
+    <div class="analytics-grid">
+        <div class="analytics-card">
+            <h3>Completion Rate</h3>
+            <div class="progress-summary">
+                <strong id="completionRate">0%</strong>
+                <span id="completionText">0 of 0 tasks completed</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="completionBar"></div></div>
+        </div>
+    </div>
+    <h3 class="analytics-heading">Task Insights</h3>
+    <div class="analytics-insights">
+        <div class="insight-item"><span>Overdue Tasks</span><strong id="overdueTasks">0</strong></div>
+        <div class="insight-item"><span>Due Today</span><strong id="dueTodayTasks">0</strong></div>
+        <div class="insight-item"><span>Upcoming (Next 7 Days)</span><strong id="upcomingTasks">0</strong></div>
+    </div>
+</section>
+
+<section class="panel view-panel" id="newTaskView" hidden>
+    <h2 id="formTitle">Add New Task</h2>
+
+    <form id="taskForm">
+
+        <label for="taskName">Task Name</label>
+        <input type="text" id="taskName"
+               placeholder="Enter task name" required>
+
+        <label for="deadline">Deadline</label>
+        <input type="date" id="deadline" required>
+
+        <label for="priority">Priority</label>
+        <select id="priority">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <label for="category">Category</label>
+        <select id="category">
+            <option value="School">School</option>
+            <option value="Personal">Personal</option>
+            <option value="Work">Work</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="notes">Notes / Description</label>
+        <textarea id="notes"
+                  placeholder="Write additional details here..."></textarea>
+
+        <label for="taskImage">Add Picture</label>
+        <input type="file" id="taskImage" accept="image/*">
+        <img id="imagePreview" alt="Image preview">
+
+        <label for="attachments">Attach Files</label>
+        <input type="file" id="attachments" multiple>
+        <div id="filePreview"></div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+            Add Task
+        </button>
+
+        <button type="button" class="cancel-btn" id="cancelBtn"
+                onclick="resetForm()">
+            Cancel Editing
+        </button>
+
+    </form>
+</section>
+
+<section class="panel view-panel" id="tasksView" hidden>
+    <h2>My Tasks</h2>
+
+    <input type="text" id="searchInput" class="search-box"
+           placeholder="Search tasks...">
+
+    <div id="taskList"></div>
+</section>
+
+<section class="panel view-panel" id="profileView" hidden>
+  <h2>My Profile</h2>
+  <p class="profile-intro">Set the display name shown in your TaskFlow workspace.</p>
+  <form id="profileForm">
+    <label for="profileName">Display Name</label>
+    <input type="text" id="profileName" maxlength="40" placeholder="Enter your name">
+    <button type="submit" class="submit-btn">Save Profile</button>
+  </form>
+  <div class="profile-backup">
+    <h3>TaskFlow Backup</h3>
+    <p class="profile-note">Download your profile and task data as a JSON backup. You can import this file later to restore it in this browser or another device.</p>
+    <div class="task-actions">
+      <button type="button" id="exportProfileBtn">⬇ Download Backup</button>
+      <button type="button" id="importProfileBtn" style="background:#16a34a">⬆ Import Backup</button>
+      <input type="file" id="importProfileFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="profile-note">Importing a backup replaces the profile and tasks currently saved in this browser.</p>
+  </div>
+  <p class="profile-note">Your display name is saved in this browser.</p>
+</section>
+
+
+
+
+</div>
+</main>
+</div>
+
+<div id="lightbox" onclick="closeLightbox()">
+    <button type="button">Close</button>
+    <img id="lightboxImage" alt="Full-size task picture">
+</div>
+
+<script>
+let tasks = [];
+
+try {
+    tasks = JSON.parse(localStorage.getItem("taskflowTasks")) || [];
+} catch (error) {
+    tasks = [];
+}
+
+let editingIndex = null;
+let selectedImage = null;
+let selectedFiles = [];
+
+// Save tasks
+function saveTasks() {
+    try {
+        localStorage.setItem("taskflowTasks", JSON.stringify(tasks));
+        return true;
+    } catch (error) {
+        alert("Storage is full. Try removing large pictures or files.");
+        return false;
+    }
+}
+
+// Compress and read image
+document.getElementById("taskImage")
+.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image file.");
+        this.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+        const image = new Image();
+
+        image.onload = function() {
+
+            const canvas = document.createElement("canvas");
+            const maxSize = 900;
+
+            let width = image.width;
+            let height = image.height;
+
+            if (width > maxSize || height > maxSize) {
+                const ratio = Math.min(maxSize / width, maxSize / height);
+                width *= ratio;
+                height *= ratio;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const context = canvas.getContext("2d");
+            context.drawImage(image, 0, 0, width, height);
+
+            selectedImage = canvas.toDataURL("image/jpeg", 0.75);
+
+            const preview = document.getElementById("imagePreview");
+            preview.src = selectedImage;
+            preview.style.display = "block";
+        };
+
+        image.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+// Select and store attached files
+document.getElementById("attachments")
+.addEventListener("change", async function() {
+
+    const files = Array.from(this.files);
+
+    for (const file of files) {
+
+        if (file.size > 500 * 1024) {
+            alert(file.name + " is too large. Maximum size is 500 KB.");
+            continue;
+        }
+
+        const data = await new Promise((resolve, reject) => {
+
+            const reader = new FileReader();
+
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+
+            reader.readAsDataURL(file);
+
+        }).catch(() => null);
+
+        if (data) {
+            selectedFiles.push({
+                name: file.name,
+                type: file.type,
+                data: data
+            });
+        }
+    }
+
+    showFilePreview();
+    this.value = "";
+});
+
+// Display selected file previews
+function showFilePreview() {
+
+    const preview = document.getElementById("filePreview");
+    preview.innerHTML = "";
+
+    selectedFiles.forEach((file, index) => {
+
+        const item = document.createElement("div");
+        item.className = "file-item";
+
+        const name = document.createElement("span");
+        name.textContent = "📎 " + file.name;
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Remove";
+
+        remove.onclick = function() {
+            selectedFiles.splice(index, 1);
+            showFilePreview();
+        };
+
+        item.append(name, remove);
+        preview.appendChild(item);
+
+    });
+}
+
+// Add or update task
+document.getElementById("taskForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("taskName").value.trim();
+    const deadline = document.getElementById("deadline").value;
+    const priority = document.getElementById("priority").value;
+    const category = document.getElementById("category").value;
+    const notes = document.getElementById("notes").value;
+
+    if (!name || !deadline) {
+        alert("Please complete the required fields.");
+        return;
+    }
+
+    const task = {
+        name: name,
+        deadline: deadline,
+        priority: priority,
+        category: category,
+        notes: notes,
+        image: selectedImage,
+        files: selectedFiles,
+        completed: editingIndex !== null
+            ? tasks[editingIndex].completed
+            : false
+    };
+
+    if (editingIndex !== null) {
+        tasks[editingIndex] = task;
+    } else {
+        tasks.push(task);
+    }
+
+    if (saveTasks()) {
+        resetForm();
+        displayTasks();
+    }
+});
+
+// Display tasks
+function displayTasks() {
+
+    const list = document.getElementById("taskList");
+    const search = document.getElementById("searchInput")
+                        .value.toLowerCase();
+
+    list.innerHTML = "";
+
+    const filteredTasks = tasks
+        .map((task, index) => ({ task, index }))
+        .filter(item =>
+            item.task.name.toLowerCase().includes(search) ||
+            item.task.category.toLowerCase().includes(search) ||
+            item.task.priority.toLowerCase().includes(search) ||
+            (item.task.notes || "").toLowerCase().includes(search)
+        );
+
+    if (filteredTasks.length === 0) {
+        list.innerHTML = '<p class="empty">No tasks found.</p>';
+    }
+
+    filteredTasks.forEach(({ task, index }) => {
+
+        const card = document.createElement("div");
+        card.className = "task-card";
+
+        if (task.completed) {
+            card.classList.add("completed");
+        }
+
+        const title = document.createElement("div");
+        title.className = "task-name";
+        title.textContent = task.name;
+
+        const details = document.createElement("div");
+        details.className = "task-details";
+
+        details.textContent =
+            "Deadline: " + task.deadline +
+            " | Priority: " + task.priority +
+            " | Category: " + task.category +
+            " | Status: " + (task.completed ? "Completed" : "Pending");
+
+        const info = document.createElement("div");
+        info.append(title, details);
+
+        // Display notes
+        if (task.notes) {
+            const note = document.createElement("p");
+            note.className = "task-notes";
+            note.textContent = "Notes: " + task.notes;
+            info.appendChild(note);
+        }
+
+        // Display image
+        if (task.image) {
+            const image = document.createElement("img");
+            image.src = task.image;
+            image.className = "task-image";
+            image.alt = "Task picture";
+
+            image.onclick = function() {
+                openLightbox(task.image);
+            };
+
+            info.appendChild(image);
+        }
+
+        // Display attached files
+        if (task.files && task.files.length > 0) {
+
+            const fileSection = document.createElement("div");
+
+            const heading = document.createElement("h4");
+            heading.textContent = "📎 Attached Files";
+            heading.style.marginTop = "12px";
+
+            fileSection.appendChild(heading);
+
+            task.files.forEach(file => {
+
+                const link = document.createElement("a");
+
+                link.href = file.data;
+                link.download = file.name;
+                link.textContent = "📄 " + file.name;
+
+                link.style.display = "block";
+                link.style.margin = "8px 0";
+                link.style.color = "#2563eb";
+
+                fileSection.appendChild(link);
+
+            });
+
+            info.appendChild(fileSection);
+        }
+
+        // Task buttons
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const complete = document.createElement("button");
+        complete.className = "complete-btn";
+        complete.textContent = task.completed
+            ? "Mark Pending"
+            : "Complete";
+
+        complete.onclick = () => toggleTask(index);
+
+        const edit = document.createElement("button");
+        edit.className = "edit-btn";
+        edit.textContent = "Edit";
+        edit.onclick = () => editTask(index);
+
+        const remove = document.createElement("button");
+        remove.className = "delete-btn";
+        remove.textContent = "Delete";
+        remove.onclick = () => deleteTask(index);
+
+        actions.append(complete, edit, remove);
+
+        card.append(info, actions);
+        list.appendChild(card);
+
+    });
+
+    updateDashboard();
+}
+
+// Update dashboard and calculate live task analytics
+function updateDashboard() {
+    const total = tasks.length;
+    const completed = tasks.filter(task => task.completed).length;
+    const pending = total - completed;
+
+    document.getElementById("totalTasks").textContent = total;
+    document.getElementById("completedTasks").textContent = completed;
+    document.getElementById("pendingTasks").textContent = pending;
+
+    const completion = total ? Math.round((completed / total) * 100) : 0;
+    document.getElementById("completionRate").textContent = completion + "%";
+    document.getElementById("completionText").textContent =
+        completed + " of " + total + " tasks completed";
+    document.getElementById("completionBar").style.width = completion + "%";
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayKey = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const nextWeek = new Date(today);
+    nextWeek.setDate(nextWeek.getDate() + 7);
+
+    const overdue = tasks.filter(task =>
+        !task.completed && task.deadline && task.deadline < todayKey
+    ).length;
+    const dueToday = tasks.filter(task =>
+        !task.completed && task.deadline === todayKey
+    ).length;
+    const upcoming = tasks.filter(task => {
+        if (task.completed || !task.deadline) return false;
+        const due = new Date(task.deadline + "T00:00:00");
+        return due > today && due <= nextWeek;
+    }).length;
+
+    document.getElementById("overdueTasks").textContent = overdue;
+    document.getElementById("dueTodayTasks").textContent = dueToday;
+    document.getElementById("upcomingTasks").textContent = upcoming;
+
+
+}
+
+// Mark task as completed or pending
+function toggleTask(index) {
+
+    tasks[index].completed = !tasks[index].completed;
+
+    if (saveTasks()) {
+        displayTasks();
+    }
+}
+
+// Edit task
+function editTask(index) {
+
+    const task = tasks[index];
+
+    document.getElementById("taskName").value = task.name;
+    document.getElementById("deadline").value = task.deadline;
+    document.getElementById("priority").value = task.priority;
+    document.getElementById("category").value = task.category;
+    document.getElementById("notes").value = task.notes || "";
+
+    selectedImage = task.image || null;
+
+    const preview = document.getElementById("imagePreview");
+
+    if (selectedImage) {
+        preview.src = selectedImage;
+        preview.style.display = "block";
+    } else {
+        preview.style.display = "none";
+    }
+
+    selectedFiles = [...(task.files || [])];
+    showFilePreview();
+
+    editingIndex = index;
+
+    document.getElementById("formTitle").textContent = "Edit Task";
+    document.getElementById("submitBtn").textContent = "Update Task";
+    document.getElementById("cancelBtn").style.display = "block";
+
+    document.getElementById("taskForm").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// Delete task
+function deleteTask(index) {
+
+    if (confirm("Are you sure you want to delete this task?")) {
+
+        tasks.splice(index, 1);
+
+        if (saveTasks()) {
+            displayTasks();
+        }
+    }
+}
+
+// Reset form
+function resetForm() {
+
+    document.getElementById("taskForm").reset();
+
+    editingIndex = null;
+    selectedImage = null;
+    selectedFiles = [];
+
+    document.getElementById("imagePreview").style.display = "none";
+    document.getElementById("filePreview").innerHTML = "";
+
+    document.getElementById("formTitle").textContent = "Add New Task";
+    document.getElementById("submitBtn").textContent = "Add Task";
+    document.getElementById("cancelBtn").style.display = "none";
+}
+
+// Search tasks
+document.getElementById("searchInput")
+.addEventListener("input", displayTasks);
+
+// Picture lightbox
+function openLightbox(image) {
+    document.getElementById("lightboxImage").src = image;
+    document.getElementById("lightbox").style.display = "flex";
+}
+
+function closeLightbox() {
+    document.getElementById("lightbox").style.display = "none";
+}
+
+
+// Dark Mode Switch
+function updateThemeButton() {
+    const button = document.getElementById("themeToggleBtn");
+    const isDark = document.body.classList.contains("dark-mode");
+    button.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+}
+
+// Load the saved theme.
+if (localStorage.getItem("taskflowDarkMode") === "enabled") {
+    document.body.classList.add("dark-mode");
+}
+
+// Change and save the theme.
+document.getElementById("themeToggleBtn").addEventListener("click", function() {
+    document.body.classList.toggle("dark-mode");
+
+    localStorage.setItem(
+        "taskflowDarkMode",
+        document.body.classList.contains("dark-mode") ? "enabled" : "disabled"
+    );
+
+    updateThemeButton();
+});
+
+
+// Sidebar navigation
+const viewPanels = {
+  dashboard: document.getElementById("dashboardView"),
+  "new-task": document.getElementById("newTaskView"),
+  tasks: document.getElementById("tasksView"),
+  profile: document.getElementById("profileView"),
+};
+function showView(viewName) {
+  Object.entries(viewPanels).forEach(([name, panel]) => panel.hidden = name !== viewName);
+  document.getElementById("analyticsOverview").hidden = viewName !== "dashboard";
+  document.querySelectorAll(".nav-item").forEach(button =>
+    button.classList.toggle("active", button.dataset.view === viewName)
+  );
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".nav-item").forEach(button =>
+  button.addEventListener("click", () => showView(button.dataset.view))
+);
+
+// Profile details
+function loadProfile() {
+  let profile = {};
+  try { profile = JSON.parse(localStorage.getItem("taskflowProfile")) || {}; }
+  catch (error) { profile = {}; }
+  document.getElementById("profileName").value = profile.name || "";
+  const displayName = profile.name || "Your Profile";
+  document.getElementById("sidebarName").textContent = displayName;
+  document.getElementById("sidebarAvatar").textContent = displayName.trim().charAt(0).toUpperCase() || "U";
+}
+// Export the profile and tasks into one reusable JSON backup.
+document.getElementById("exportProfileBtn").addEventListener("click", function() {
+  let profile = {};
+  try {
+    profile = JSON.parse(localStorage.getItem("taskflowProfile")) || {};
+  } catch (error) {
+    profile = {};
+  }
+
+  const backup = {
+    app: "TaskFlow PC",
+    backupVersion: 1,
+    exportedAt: new Date().toISOString(),
+    profile: profile,
+    tasks: tasks
+  };
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: "application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = "TaskFlow_PC_Backup_" + dateStamp + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
+
+// Open the JSON file picker for backup import.
+document.getElementById("importProfileBtn").addEventListener("click", function() {
+  document.getElementById("importProfileFile").click();
+});
+
+document.getElementById("importProfileFile").addEventListener("change", function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(loadEvent) {
+    try {
+      const backup = JSON.parse(loadEvent.target.result);
+
+      if (!backup || backup.app !== "TaskFlow PC" ||
+          !backup.profile || typeof backup.profile !== "object" ||
+          !Array.isArray(backup.tasks)) {
+        throw new Error("This file is not a valid TaskFlow PC backup.");
+      }
+
+      const validTasks = backup.tasks.every(task =>
+        task && typeof task.name === "string" &&
+        typeof task.deadline === "string" &&
+        typeof task.completed === "boolean"
+      );
+
+      if (!validTasks) {
+        throw new Error("The backup contains task data in an unsupported format.");
+      }
+
+      if (!confirm("Import this backup? Your current profile and tasks will be replaced.")) {
+        event.target.value = "";
+        return;
+      }
+
+      const importedProfile = {
+        name: typeof backup.profile.name === "string" ? backup.profile.name : ""
+      };
+
+      try {
+        localStorage.setItem("taskflowProfile", JSON.stringify(importedProfile));
+        localStorage.setItem("taskflowTasks", JSON.stringify(backup.tasks));
+      } catch (storageError) {
+        throw new Error("There is not enough browser storage to import this backup.");
+      }
+
+      tasks = backup.tasks;
+      loadProfile();
+      displayTasks();
+      alert("Backup imported successfully! Your profile and tasks have been restored.");
+    } catch (error) {
+      alert("Import failed: " + error.message);
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  reader.onerror = function() {
+    alert("Unable to read the selected backup file.");
+    event.target.value = "";
+  };
+
+  reader.readAsText(file);
+});
+
+document.getElementById("profileForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  const profile = {
+    name: document.getElementById("profileName").value.trim()
+  };
+  try {
+    localStorage.setItem("taskflowProfile", JSON.stringify(profile));
+    loadProfile();
+    alert("Profile saved!");
+  } catch (error) { alert("Unable to save your profile in this browser."); }
+});
+
+loadProfile();
+updateThemeButton();
+showView("dashboard");
+
+// Initial display
+displayTasks();
+
+</script>
+
+</body>
+</html>
